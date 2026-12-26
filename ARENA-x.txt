@@ -1,0 +1,1112 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARENA X</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d18;color:white;
+ font-family:Arial,sans-serif
+}
+header{
+ background:#101b30;padding:17px;
+ border-bottom:1px solid #25425e
+}
+.logo{font-size:29px;font-weight:900;color:#19d9ff;letter-spacing:2px}
+small{color:#9bb4ce}
+nav{
+ display:flex;gap:7px;overflow-x:auto;
+ padding:12px;background:#0c1729;
+ position:sticky;top:0;z-index:5
+}
+button{
+ background:#12c8ef;color:#00131c;
+ border:0;border-radius:8px;padding:11px 14px;
+ font-weight:bold;cursor:pointer;margin:3px
+}
+.secondary{background:#29415e;color:white}
+.danger{background:#e74755;color:white}
+button:disabled{opacity:.5}
+main{max-width:850px;margin:auto;padding:14px}
+h2{color:#20d9ff}
+.card{
+ background:#111f34;border:1px solid #29415e;
+ border-radius:14px;padding:15px;margin:13px 0
+}
+input,select{
+ width:100%;padding:13px;margin:7px 0 13px;
+ background:#081525;color:white;
+ border:1px solid #34506e;border-radius:8px
+}
+label{font-size:13px;color:#b3c9df}
+.row{
+ display:flex;justify-content:space-between;
+ gap:10px;align-items:center;flex-wrap:wrap
+}
+.tag{
+ background:#143d56;color:#60e0ff;
+ padding:5px 10px;border-radius:20px;font-size:12px
+}
+.game-photo{
+ width:100%;height:180px;object-fit:cover;
+ border-radius:10px;margin-bottom:12px
+}
+.hidden{display:none!important}
+.notice{
+ background:#172d45;padding:13px;
+ border-radius:9px;margin:10px 0
+}
+.player{
+ border-top:1px solid #29415e;
+ padding:12px 0;overflow-wrap:anywhere
+}
+footer{text-align:center;color:#7188a5;padding:25px}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">⚡ ARENA X</div>
+ <small>Gaming Tournament Platform</small>
+ <div class="row" style="margin-top:12px">
+  <span id="userStatus">Connecting...</span>
+  <button class="secondary" onclick="logout()">Logout</button>
+ </div>
+</header>
+
+<nav>
+ <button onclick="showPage('home')">Home</button>
+ <button onclick="showPage('matches')">My Matches</button>
+ <button onclick="showPage('account')">Account</button>
+ <button onclick="showPage('admin')">Admin</button>
+</nav>
+
+<main>
+
+<!-- HOME -->
+<section id="home">
+ <h2>🔥 Tournaments</h2>
+
+ <select id="gameFilter" onchange="renderTournaments()">
+  <option>All</option>
+  <option>BGMI</option>
+  <option>Free Fire</option>
+  <option>Chess</option>
+ </select>
+
+ <div id="tournamentList">Loading...</div>
+</section>
+
+<!-- MY MATCHES -->
+<section id="matches" class="hidden">
+ <h2>🎮 My Matches</h2>
+ <div id="myMatchesList"></div>
+</section>
+
+<!-- ACCOUNT -->
+<section id="account" class="hidden">
+ <h2>👤 Account</h2>
+ <div class="card" id="accountInfo"></div>
+
+ <div class="card">
+  <h3>Create Player Account</h3>
+
+  <label>Player Name</label>
+  <input id="regName" placeholder="Player name">
+
+  <label>Mobile Number</label>
+  <input id="regMobile" type="tel" maxlength="10"
+   placeholder="10 digit mobile">
+
+  <label>Email</label>
+  <input id="regEmail" type="email" placeholder="Email">
+
+  <label>Password</label>
+  <input id="regPassword" type="password"
+   placeholder="Minimum 6 characters">
+
+  <button onclick="registerPlayer()">Create Account</button>
+ </div>
+
+ <div class="card">
+  <h3>Player Login</h3>
+  <input id="loginEmail" type="email" placeholder="Email">
+  <input id="loginPassword" type="password" placeholder="Password">
+  <button onclick="playerLogin()">Login</button>
+ </div>
+</section>
+
+<!-- ADMIN -->
+<section id="admin" class="hidden">
+ <h2>🛡 Admin Dashboard</h2>
+
+ <div class="card" id="adminLogin">
+  <h3>Admin Login</h3>
+  <input id="adminEmail" type="email" placeholder="Admin Email">
+  <input id="adminPassword" type="password" placeholder="Password">
+  <button onclick="adminLogin()">Admin Login</button>
+ </div>
+
+ <div id="adminPanel" class="hidden">
+
+  <div class="card">
+   <h3>🔔 Admin Notifications</h3>
+   <p id="notificationStatus">Notifications not enabled</p>
+   <button onclick="enableAdminNotifications()">
+    Enable Notifications
+   </button>
+  </div>
+
+  <div class="card">
+   <h3>📊 Dashboard</h3>
+   <p>Total Tournaments: <b id="totalTournaments">0</b></p>
+   <p>Total Joined Players: <b id="totalPlayers">0</b></p>
+  </div>
+
+  <div class="card">
+   <h3>➕ Create Tournament</h3>
+
+   <label>Tournament Name</label>
+   <input id="newName" placeholder="Tournament name">
+
+   <label>Game</label>
+   <select id="newGame">
+    <option>BGMI</option>
+    <option>Free Fire</option>
+    <option>Chess</option>
+   </select>
+
+   <label>Entry Fee ₹</label>
+   <input id="newFee" type="number" min="0" placeholder="Entry fee">
+
+   <label>Prize ₹</label>
+   <input id="newPrize" type="number" min="0" placeholder="Prize">
+
+   <label>Date and Time</label>
+   <input id="newTime" type="datetime-local">
+
+   <button onclick="createTournament()">Create Tournament</button>
+  </div>
+
+  <div class="card">
+   <h3>🏆 Manage Tournaments</h3>
+   <div id="adminTournamentList"></div>
+  </div>
+
+  <div class="card">
+   <h3>👥 Joined Players – Admin Only</h3>
+   <div id="adminRegistrations"></div>
+  </div>
+
+ </div>
+</section>
+
+</main>
+
+<footer>ARENA X © 2026</footer>
+
+<script type="module">
+
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+ getAuth,onAuthStateChanged,createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,signInAnonymously,signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+ getDatabase,ref,set,get,onValue,push,update
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+
+/* FIREBASE CONFIG */
+
+const firebaseConfig={
+ apiKey:"AIzaSyCKTR_UFT3DpEOHwkydbVbelOTKsrZpgPk",
+ authDomain:"arena-x-c93b1.firebaseapp.com",
+ databaseURL:"https://arena-x-c93b1-default-rtdb.firebaseio.com/",
+ projectId:"arena-x-c93b1",
+ storageBucket:"arena-x-c93b1.firebasestorage.app",
+ messagingSenderId:"1079167585090",
+ appId:"1:1079167585090:web:78a80bee45f25ebf0416db",
+ measurementId:"G-ENV9KNR242"
+};
+
+const ADMIN_EMAIL="darshangal09@gmail.com";
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getDatabase(app);
+
+const $=id=>document.getElementById(id);
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+}[c]));
+
+const images={
+ "BGMI":"https://i.cdn.newsbytesapp.com/images/l28220250911135832.jpeg",
+ "Free Fire":"https://cdn.wildflamestudio.com/common/web_event/official2.ff.garena.all/202210/c23d656a45bc5c75cd77d53065605fe0.jpg",
+ "Chess":"https://commons.wikimedia.org/wiki/Special:FilePath/Chess%20board%20with%20pieces.jpg?width=1200"
+};
+
+function maxPlayers(game){
+ return game==="BGMI"?100:
+        game==="Free Fire"?50:100;
+}
+
+let currentUser=null;
+let isAdmin=false;
+let profile={};
+let tournaments={};
+let counts={};
+let myMatches={};
+let registrations={};
+
+let offs=[];
+let knownRegistrations={};
+let registrationFirstLoad=true;
+
+
+/* PAGE NAVIGATION */
+
+window.showPage=function(page){
+ ["home","matches","account","admin"].forEach(p=>{
+  $(p).classList.toggle("hidden",p!==page);
+ });
+
+ if(page==="matches")renderMyMatches();
+ if(page==="account")renderAccount();
+ if(page==="admin")renderAdmin();
+};
+
+
+/* FIREBASE LISTENERS */
+
+function stopListeners(){
+ offs.forEach(off=>off());
+ offs=[];
+}
+
+function listen(path,callback){
+ const off=onValue(ref(db,path),snap=>{
+  callback(snap.val()||{});
+ },error=>{
+  console.error("Firebase listener:",path,error);
+ });
+ offs.push(off);
+}
+
+function startListeners(user){
+
+ stopListeners();
+
+ listen("tournaments",v=>{
+  tournaments=v;
+  renderTournaments();
+  renderAdmin();
+  renderMyMatches();
+ });
+
+ listen("tournamentCounts",v=>{
+  counts=v;
+  renderTournaments();
+  renderAdmin();
+  renderMyMatches();
+ });
+
+ listen("myMatches/"+user.uid,v=>{
+  myMatches=v;
+  renderMyMatches();
+  renderTournaments();
+ });
+
+ if(isAdmin){
+
+  registrationFirstLoad=true;
+  knownRegistrations={};
+
+  listen("registrations",v=>{
+   registrations=v;
+
+   if(registrationFirstLoad){
+    knownRegistrations=JSON.parse(JSON.stringify(v));
+    registrationFirstLoad=false;
+   }else{
+
+    Object.entries(v).forEach(([tid,players])=>{
+     Object.entries(players||{}).forEach(([uid,p])=>{
+
+      if(!knownRegistrations[tid]?.[uid]){
+
+       showAdminNotification(p,tid);
+
+      }
+
+     });
+    });
+
+    knownRegistrations=JSON.parse(JSON.stringify(v));
+   }
+
+   renderAdminRegistrations();
+   renderAdmin();
+  });
+
+ }
+
+}
+
+
+/* ADMIN NOTIFICATION */
+
+window.enableAdminNotifications=async function(){
+
+ if(!isAdmin){
+  alert("Only Admin can enable notifications.");
+  return;
+ }
+
+ if(!("Notification" in window)){
+  $("notificationStatus").textContent=
+   "This browser does not support notifications.";
+  alert("આ Browser Notifications સપોર્ટ કરતું નથી.");
+  return;
+ }
+
+ try{
+
+  const permission=await Notification.requestPermission();
+
+  if(permission==="granted"){
+
+   $("notificationStatus").textContent=
+    "✅ Notifications Enabled";
+
+   new Notification("ARENA X",{
+    body:"Admin Notifications Enabled!"
+   });
+
+  }else{
+
+   $("notificationStatus").textContent=
+    "Notification permission denied.";
+
+  }
+
+ }catch(e){
+
+  alert("Notification error: "+e.message);
+
+ }
+
+};
+
+
+function showAdminNotification(player,tid){
+
+ const tournament=tournaments[tid];
+ const tournamentName=tournament?.name||"Tournament";
+
+ const message=
+  (player.name||"New Player")+
+  " joined "+tournamentName;
+
+ // Browser notification while the app is open.
+ if("Notification" in window &&
+    Notification.permission==="granted"){
+
+  try{
+   new Notification("🎮 ARENA X - New Player!",{
+    body:message,
+    tag:"arena-"+tid+"-"+player.playerId
+   });
+  }catch(e){
+   console.log(e);
+  }
+
+ }
+
+ // Also update the live dashboard.
+ const box=$("adminRegistrations");
+
+ if(box){
+  const notice=document.createElement("div");
+  notice.className="notice";
+  notice.textContent="🔔 "+message;
+  box.prepend(notice);
+ }
+
+}
+
+
+/* AUTHENTICATION */
+
+onAuthStateChanged(auth,async user=>{
+
+ if(!user){
+
+  try{
+   await signInAnonymously(auth);
+  }catch(e){
+   $("userStatus").textContent="Authentication error";
+   console.error(e);
+  }
+
+  return;
+ }
+
+ currentUser=user;
+
+ isAdmin=!!user.email &&
+  user.email.toLowerCase()===ADMIN_EMAIL;
+
+ profile={};
+
+ if(!user.isAnonymous){
+
+  try{
+   const snap=await get(ref(db,"profiles/"+user.uid));
+   profile=snap.val()||{};
+  }catch(e){
+   console.error(e);
+  }
+
+ }
+
+ $("userStatus").textContent=
+  isAdmin?"🛡 Admin: "+user.email:
+  user.isAnonymous?"Guest Player":"Player: "+user.email;
+
+ $("adminLogin").classList.toggle("hidden",isAdmin);
+ $("adminPanel").classList.toggle("hidden",!isAdmin);
+
+ if(isAdmin && "Notification" in window){
+  $("notificationStatus").textContent=
+   Notification.permission==="granted"
+    ?"✅ Notifications Enabled"
+    :"Notifications not enabled";
+ }
+
+ startListeners(user);
+ renderAccount();
+
+});
+
+
+/* LOGOUT */
+
+window.logout=async function(){
+
+ try{
+  await signOut(auth);
+  alert("Logged out");
+ }catch(e){
+  alert(e.message);
+ }
+
+};
+
+
+/* REGISTER */
+
+window.registerPlayer=async function(){
+
+ const name=$("regName").value.trim();
+ const mobile=$("regMobile").value.trim();
+ const email=$("regEmail").value.trim().toLowerCase();
+ const password=$("regPassword").value;
+
+ if(!name||!mobile||!email||password.length<6){
+  alert("બધી વિગતો ભરો. Password ઓછામાં ઓછો 6 અક્ષરનો હોવો જોઈએ.");
+  return;
+ }
+
+ if(!/^[0-9]{10}$/.test(mobile)){
+  alert("10 digit Mobile Number નાખો.");
+  return;
+ }
+
+ if(email===ADMIN_EMAIL){
+  alert("આ Admin Email છે.");
+  return;
+ }
+
+ try{
+
+  const credential=
+   await createUserWithEmailAndPassword(auth,email,password);
+
+  const p={
+   name:name,
+   mobile:mobile,
+   email:email,
+   playerId:credential.user.uid,
+   createdAt:Date.now()
+  };
+
+  await set(ref(db,"profiles/"+credential.user.uid),p);
+
+  profile=p;
+  alert("Account created successfully!");
+
+  renderAccount();
+
+ }catch(e){
+
+  alert("Registration failed:\n"+e.code+"\n"+e.message);
+
+ }
+
+};
+
+
+/* PLAYER LOGIN */
+
+window.playerLogin=async function(){
+
+ const email=$("loginEmail").value.trim().toLowerCase();
+ const password=$("loginPassword").value;
+
+ if(email===ADMIN_EMAIL){
+  alert("Admin tab નો ઉપયોગ કરો.");
+  return;
+ }
+
+ try{
+
+  await signInWithEmailAndPassword(auth,email,password);
+  alert("Login successful!");
+
+ }catch(e){
+
+  alert("Login failed:\n"+e.message);
+
+ }
+
+};
+
+
+/* ADMIN LOGIN */
+
+window.adminLogin=async function(){
+
+ const email=$("adminEmail").value.trim().toLowerCase();
+ const password=$("adminPassword").value;
+
+ if(email!==ADMIN_EMAIL){
+  alert("Wrong Admin Email");
+  return;
+ }
+
+ try{
+
+  await signInWithEmailAndPassword(auth,email,password);
+  alert("Admin login successful!");
+
+ }catch(e){
+
+  alert("Admin login failed:\n"+e.message);
+
+ }
+
+};
+
+
+/* ACCOUNT */
+
+function renderAccount(){
+
+ if(!currentUser)return;
+
+ if(currentUser.isAnonymous){
+
+  $("accountInfo").innerHTML=
+   "<p>Guest Player. Account બનાવો અથવા Login કરો.</p>";
+
+ }else{
+
+  $("accountInfo").innerHTML=`
+   <p><b>Name:</b> ${esc(profile.name)}</p>
+   <p><b>Mobile:</b> ${esc(profile.mobile)}</p>
+   <p><b>Email:</b> ${esc(currentUser.email)}</p>
+   <p><b>Player ID:</b> ${esc(currentUser.uid)}</p>
+  `;
+
+ }
+
+}
+
+
+/* TOURNAMENTS */
+
+function renderTournaments(){
+
+ const filter=$("gameFilter").value;
+ let html="";
+
+ Object.entries(tournaments).forEach(([id,t])=>{
+
+  if(filter!=="All"&&filter!==t.game)return;
+
+  const joined=Object.keys(counts[id]||{}).length;
+  const max=maxPlayers(t.game);
+  const already=!!myMatches[id];
+
+  html+=`
+   <div class="card">
+
+    <img class="game-photo"
+     src="${images[t.game]||""}"
+     alt="${esc(t.game)}"
+     onerror="this.style.display='none'">
+
+    <span class="tag">${esc(t.game)}</span>
+
+    <h3>${esc(t.name)}</h3>
+
+    <p>Entry Fee: ₹${esc(t.fee)}</p>
+    <p>Prize: ₹${esc(t.prize)}</p>
+    <p>Date: ${esc(t.time||"Not announced")}</p>
+
+    <p>Players Joined:
+     <b>${joined}/${max}</b>
+    </p>
+
+    ${t.winner?
+     `<p>🏆 Winner: ${esc(t.winner)}</p>`:""}
+
+    ${already?
+     '<button class="secondary" disabled>Already Joined</button>':
+     `<button onclick="joinTournament('${id}')"
+      ${joined>=max?"disabled":""}>
+      ${joined>=max?"Tournament Full":"Join Tournament"}
+     </button>`}
+
+   </div>
+  `;
+
+ });
+
+ $("tournamentList").innerHTML=
+  html||"<div class='notice'>No tournaments available.</div>";
+
+}
+
+
+/* JOIN TOURNAMENT */
+
+window.joinTournament=async function(id){
+
+ if(!currentUser||currentUser.isAnonymous){
+  alert("Player Account બનાવો અથવા Login કરો.");
+  showPage("account");
+  return;
+ }
+
+ if(isAdmin){
+  alert("Admin account થી Player Join કરી શકતો નથી.");
+  return;
+ }
+
+ const t=tournaments[id];
+
+ if(!t){
+  alert("Tournament not found.");
+  return;
+ }
+
+ if(myMatches[id]){
+  alert("Already joined.");
+  return;
+ }
+
+ try{
+
+  const profileSnap=
+   await get(ref(db,"profiles/"+currentUser.uid));
+
+  const p=profileSnap.val();
+
+  if(!p||!p.name||!p.mobile){
+   alert("તમારી Profile માં Name અથવા Mobile Number નથી.");
+   showPage("account");
+   return;
+  }
+
+  const existing=await get(
+   ref(db,"registrations/"+id+"/"+currentUser.uid)
+  );
+
+  if(existing.exists()){
+   alert("તમે પહેલેથી Join કર્યું છે.");
+   return;
+  }
+
+  const countSnap=await get(
+   ref(db,"tournamentCounts/"+id)
+  );
+
+  const joined=Object.keys(countSnap.val()||{}).length;
+
+  if(joined>=maxPlayers(t.game)){
+   alert("Tournament is full.");
+   return;
+  }
+
+  const now=Date.now();
+
+  const playerData={
+   name:p.name,
+   mobile:p.mobile,
+   email:currentUser.email,
+   playerId:currentUser.uid,
+   joinedAt:now
+  };
+
+  const changes={};
+
+  changes[
+   "registrations/"+id+"/"+currentUser.uid
+  ]=playerData;
+
+  changes[
+   "tournamentCounts/"+id+"/"+currentUser.uid
+  ]=true;
+
+  changes[
+   "myMatches/"+currentUser.uid+"/"+id
+  ]={
+   tournamentId:id,
+   tournamentName:t.name,
+   game:t.game,
+   joinedAt:now
+  };
+
+  await update(ref(db),changes);
+
+  alert("🎉 Tournament Joined Successfully!");
+
+  showPage("matches");
+
+ }catch(e){
+
+  console.error("JOIN ERROR:",e);
+
+  alert(
+   "JOIN FAILED\n"+
+   "Error: "+e.code+"\n"+
+   e.message
+  );
+
+ }
+
+};
+
+
+/* MY MATCHES */
+
+function renderMyMatches(){
+
+ if(!currentUser)return;
+
+ let html="";
+
+ Object.entries(myMatches).forEach(([id,m])=>{
+
+  const t=tournaments[id]||{};
+  const game=m.game||t.game||"";
+  const joined=Object.keys(counts[id]||{}).length;
+
+  html+=`
+   <div class="card">
+
+    <h3>${esc(m.tournamentName||t.name)}</h3>
+
+    <p>Game: ${esc(game)}</p>
+
+    <p>Players Joined:
+     ${joined}/${maxPlayers(game)}
+    </p>
+
+    <span class="tag">Joined</span>
+
+    ${t.winner?
+     `<p>🏆 Winner: ${esc(t.winner)}</p>`:""}
+
+   </div>
+  `;
+
+ });
+
+ $("myMatchesList").innerHTML=
+  html||"<div class='notice'>No joined tournaments.</div>";
+
+}
+
+
+/* CREATE TOURNAMENT */
+
+window.createTournament=async function(){
+
+ if(!isAdmin){
+  alert("Admin only");
+  return;
+ }
+
+ const name=$("newName").value.trim();
+ const game=$("newGame").value;
+ const fee=Number($("newFee").value);
+ const prize=Number($("newPrize").value);
+ const time=$("newTime").value;
+
+ if(!name||fee<0||prize<0||
+    !Number.isFinite(fee)||!Number.isFinite(prize)){
+  alert("યોગ્ય વિગતો ભરો.");
+  return;
+ }
+
+ try{
+
+  const newRef=push(ref(db,"tournaments"));
+
+  await set(newRef,{
+   name,game,fee,prize,time,
+   createdBy:currentUser.email,
+   createdAt:Date.now(),
+   winner:""
+  });
+
+  $("newName").value="";
+  $("newFee").value="";
+  $("newPrize").value="";
+  $("newTime").value="";
+
+  alert("Tournament created!");
+
+  showPage("home");
+
+ }catch(e){
+
+  alert("Create failed:\n"+e.message);
+
+ }
+
+};
+
+
+/* ADMIN DASHBOARD */
+
+function renderAdmin(){
+
+ if(!isAdmin)return;
+
+ $("adminLogin").classList.add("hidden");
+ $("adminPanel").classList.remove("hidden");
+
+ $("totalTournaments").textContent=
+  Object.keys(tournaments).length;
+
+ let total=0;
+
+ Object.values(counts).forEach(v=>{
+  total+=Object.keys(v||{}).length;
+ });
+
+ $("totalPlayers").textContent=total;
+
+ let html="";
+
+ Object.entries(tournaments).forEach(([id,t])=>{
+
+  const joined=Object.keys(counts[id]||{}).length;
+
+  html+=`
+   <div class="player">
+
+    <h3>${esc(t.name)}</h3>
+
+    <p>${esc(t.game)} | ${joined}/${maxPlayers(t.game)}</p>
+
+    <button onclick="viewPlayers('${id}')">
+     View Players
+    </button>
+
+    <button class="secondary"
+     onclick="setWinner('${id}')">
+     Set Winner
+    </button>
+
+    <button class="danger"
+     onclick="deleteTournament('${id}')">
+     Delete
+    </button>
+
+   </div>
+  `;
+
+ });
+
+ $("adminTournamentList").innerHTML=
+  html||"No tournaments.";
+
+ renderAdminRegistrations();
+
+}
+
+
+/* VIEW PLAYER DETAILS */
+
+window.viewPlayers=function(id){
+
+ if(!isAdmin)return;
+
+ const t=tournaments[id];
+
+ if(!t)return;
+
+ const entries=Object.entries(registrations[id]||{});
+
+ let html=`
+  <div class="card">
+   <h3>${esc(t.name)}</h3>
+   <p>Total Players: ${entries.length}</p>
+ `;
+
+ if(!entries.length){
+  html+="No players joined.";
+ }
+
+ entries.forEach(([uid,p],i)=>{
+
+  html+=`
+   <div class="player">
+
+    <b>${i+1}. ${esc(p.name)}</b>
+
+    <p>Mobile: ${esc(p.mobile)}</p>
+    <p>Email: ${esc(p.email)}</p>
+    <p>Player ID: ${esc(p.playerId||uid)}</p>
+
+   </div>
+  `;
+
+ });
+
+ html+="</div>";
+
+ $("adminRegistrations").innerHTML=html;
+
+};
+
+
+/* ADMIN REGISTRATIONS */
+
+function renderAdminRegistrations(){
+
+ if(!isAdmin)return;
+
+ let html="";
+
+ Object.entries(registrations).forEach(([id,list])=>{
+
+  const t=tournaments[id];
+
+  if(!t)return;
+
+  const total=Object.keys(list||{}).length;
+
+  html+=`
+   <div class="card">
+
+    <h3>${esc(t.name)}</h3>
+
+    <p>Total Joined: <b>${total}</b></p>
+
+    <button onclick="viewPlayers('${id}')">
+     See Player Details
+    </button>
+
+   </div>
+  `;
+
+ });
+
+ $("adminRegistrations").innerHTML=
+  html||"No players joined yet.";
+
+}
+
+
+/* SET WINNER */
+
+window.setWinner=async function(id){
+
+ if(!isAdmin)return;
+
+ const winner=prompt("Winner નું નામ:");
+
+ if(winner===null)return;
+
+ try{
+
+  await set(
+   ref(db,"tournaments/"+id+"/winner"),
+   winner.trim()
+  );
+
+  alert("Winner saved!");
+
+ }catch(e){
+
+  alert("Winner error: "+e.message);
+
+ }
+
+};
+
+
+/* DELETE TOURNAMENT */
+
+window.deleteTournament=async function(id){
+
+ if(!isAdmin)return;
+
+ if(!confirm("Delete this tournament and all registrations?"))
+  return;
+
+ try{
+
+  const list=registrations[id]||{};
+  const changes={};
+
+  changes["tournaments/"+id]=null;
+  changes["tournamentCounts/"+id]=null;
+  changes["registrations/"+id]=null;
+
+  Object.keys(list).forEach(uid=>{
+   changes["myMatches/"+uid+"/"+id]=null;
+  });
+
+  await update(ref(db),changes);
+
+  alert("Tournament deleted successfully!");
+
+ }catch(e){
+
+  alert("Delete failed: "+e.message);
+
+ }
+
+};
+
+</script>
+</body>
+</html>
